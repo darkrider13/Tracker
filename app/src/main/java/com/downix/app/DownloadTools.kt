@@ -482,7 +482,7 @@ internal fun DetailsDialog(
         val torrentRunning = item.isTorrent && !item.isCompleted && item.state != DownloadState.CANCELED
         val canChangeLink = !item.isTorrent && (item.state == DownloadState.PAUSED || item.state == DownloadState.FAILED)
         var seqOn by remember(item.id) { mutableStateOf(sequential) }
-        if (item.seeding != null || canRecheck || torrentRunning || canChangeLink) {
+        if (item.seeding != null || canRecheck || torrentRunning) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
                 if (item.seeding != null) {
                     DetailActionButton(DownixIcons.Square, "Stop seeding", onStopSeeding)
@@ -507,14 +507,14 @@ internal fun DetailsDialog(
                 if (torrentRunning) {
                     DetailActionButton(DownixIcons.Settings, "Torrent options", onTorrentOptions)
                 }
-                // A link that expired (or was blocked) can get a new address and continue the same half file.
-                if (canChangeLink) {
-                    DetailActionButton(DownixIcons.Link, "Change link", onChangeLink)
-                }
             }
             Spacer(Modifier.height(14.dp))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // A link that expired (or was blocked) can get a new address and continue the same half file.
+            if (canChangeLink) {
+                PillButton("Change link", onClick = onChangeLink, modifier = Modifier.weight(1f), primary = false)
+            }
             PillButton("Copy link", onClick = onCopyLink, modifier = Modifier.weight(1f), primary = false)
             if (item.isCompleted) {
                 PillButton(
