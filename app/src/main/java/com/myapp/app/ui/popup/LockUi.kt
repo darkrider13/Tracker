@@ -609,13 +609,13 @@ private fun LockHeader(icon: String, circle: Int, iconSize: Int, title: String, 
  *        [LOCK_HOME_REVEAL_DELAY_MS] and the two overlap like a cross-fade (see TrackerRoot).
  */
 /** Length of the lock screen's dissolve. */
-const val LOCK_EXIT_MS = 380
+const val LOCK_EXIT_MS = 300
 
 /** Home starts to fade in this long after the lock starts to dissolve (the two overlap). */
-const val LOCK_HOME_REVEAL_DELAY_MS = 120L
+const val LOCK_HOME_REVEAL_DELAY_MS = 0L
 
 /** Length of Home's reveal (fade + settle from 97 %). */
-const val HOME_REVEAL_MS = 520
+const val HOME_REVEAL_MS = 300
 
 /** Length of the lock screen's entrance. */
 const val LOCK_ENTER_MS = 460
@@ -625,33 +625,23 @@ private const val LOCK_ENTER_SCALE = 0.94f
 private fun LockExit(visible: Boolean, content: @Composable () -> Unit) {
     val settled = com.myapp.app.ui.components.rememberUiSettled()
     val alpha = remember { Animatable(0f) }
-    val scale = remember { Animatable(LOCK_ENTER_SCALE) }
     var holding by remember { mutableStateOf(false) }   // keeps the content alive while it dissolves
     LaunchedEffect(visible, settled) {
         if (visible) {
             holding = true
             if (settled) {
-                kotlinx.coroutines.coroutineScope {
-                    launch { alpha.animateTo(1f, tween(LOCK_ENTER_MS, easing = com.myapp.app.ui.components.EntranceEase)) }
-                    launch { scale.animateTo(1f, tween(LOCK_ENTER_MS + 140, easing = com.myapp.app.ui.components.EntranceEase)) }
-                }
+                alpha.animateTo(1f, tween(LOCK_ENTER_MS, easing = com.myapp.app.ui.components.EntranceEase))
             }
         } else if (holding) {
-            kotlinx.coroutines.coroutineScope {
-                launch { alpha.animateTo(0f, tween(LOCK_EXIT_MS, easing = FastOutSlowInEasing)) }
-                launch { scale.animateTo(1.06f, tween(LOCK_EXIT_MS, easing = FastOutSlowInEasing)) }
-            }
+            alpha.animateTo(0f, tween(LOCK_EXIT_MS, easing = FastOutSlowInEasing))
             holding = false
             alpha.snapTo(0f)
-            scale.snapTo(LOCK_ENTER_SCALE)
         }
     }
     if (visible || holding) {
         Box(
             Modifier.fillMaxSize().graphicsLayer {
                 this.alpha = alpha.value
-                scaleX = scale.value
-                scaleY = scale.value
             },
         ) { content() }
     }
