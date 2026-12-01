@@ -190,10 +190,11 @@ private fun buildHomeChart(state: AppState, range: String): HomeChart {
     val dayDates = ArrayList<Long>()
     val isWeek = range != "month"
     if (isWeek) {
-        val count = ((todayMs - weekStartMs) / 86400000.0).roundToInt() + 1
-        for (i in 0 until count) {
+        // always the last 7 days (day names); days of the previous month stay empty because
+        // `ranged` above only holds data from weekStartMs (never before the 1st of the month)
+        for (i in 0 until 7) {
             val c = Calendar.getInstance()
-            c.timeInMillis = weekStartMs
+            c.timeInMillis = rollingStartMs
             c.add(Calendar.DAY_OF_MONTH, i)
             dayDates.add(c.timeInMillis)
         }
