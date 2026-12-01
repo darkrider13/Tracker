@@ -41,6 +41,17 @@ suspend fun awaitIntroIdle() {
     delay(120)   // let the last frame of the animation land first
 }
 
+/** Suspends while any lock screen (PIN / pattern / fingerprint) is up, then a little longer so its fade-out is over. */
+suspend fun awaitLockGone() {
+    val up = {
+        com.myapp.app.ui.popup.LockState.pinVisible || com.myapp.app.ui.popup.LockState.patternVisible ||
+            com.myapp.app.ui.popup.LockState.biometricVisible
+    }
+    if (!up()) return
+    androidx.compose.runtime.snapshotFlow { up() }.first { !it }
+    delay(com.myapp.app.ui.popup.LOCK_EXIT_MS.toLong() + 60L)
+}
+
 /** Waits until the main thread is idle: the splash is gone AND a few frames in a row come on time. */
 private suspend fun awaitCalmFrames() {
     while (!AppSession.uiReady) withFrameNanos { }
