@@ -440,9 +440,6 @@ internal fun DetailsDialog(
                     "Info" -> DetailLazyList(torrentInfoRows(item, trackers))
                     else -> DetailLazyList(
                         buildList<@Composable () -> Unit> {
-                            if (!item.isTorrent || !item.url.startsWith(TorrentEngine.FILE_PREFIX)) {
-                                add { DetailRow("Link", item.url, maxLines = 4) }
-                            }
                             add { DetailRow("Size", detailSize(item)) }
                             add { DetailRow("Added", dateText(item.createdAt)) }
                             add {
