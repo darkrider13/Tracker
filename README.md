@@ -51,7 +51,7 @@ Track expenses across funds, manage debts, see where your money goes, and keep i
 - Custom categories with a large icon set, plus a category slider with drag-to-reorder.
 - **Incoming Overview** on Home: everything that came in (money added, receivables collected, money borrowed) with This Month / Last Month / All Time filters, a per-fund summary and a full list. Fund transfers are not counted.
 - Daily spending chart on Home with a **Week** and a **Month** view and a tooltip for each day:
-  - Week shows the last 7 days (never before the 1st of the month), one bar per day.
+  - Week always shows the last 7 day names, one bar per day; days of the previous month stay empty (only this month's spending is counted).
   - Month is split into three swipeable slides (1-10, 11-20, 21-end); the slide that holds today opens first.
   - Today's weekday name (Week) or date number (Month) is shown in bold red, so the present day is easy to spot.
   - The bars grow up one after another every time the Home tab is opened. On launch the animation waits until the splash (and the lock screen, if one is set) is gone, so it runs smoothly.
