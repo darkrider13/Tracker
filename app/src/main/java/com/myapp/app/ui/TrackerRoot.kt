@@ -74,12 +74,9 @@ fun TrackerRoot(activity: Activity) {
         }
         // Unlock reveal: the app fades in while settling from 97 % to 100 % (HOME_REVEAL_MS, soft ease-out).
         // With no lock at launch it starts at 1f, so nothing animates.
-        val reveal by animateFloatAsState(
-            targetValue = if (startupGuard) 0f else 1f,
-            // ease-OUT (starts quickly, lands softly): FastOutSlowIn started slowly, which felt laggy
-            animationSpec = tween(com.myapp.app.ui.popup.HOME_REVEAL_MS, easing = androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f)),
-            label = "unlockReveal",
-        )
+        // Light version: Home appears at once UNDER the lock screen and only the lock fades away on top
+        // (no full-screen fade + zoom of the whole app, which was the heaviest part on weak phones).
+        val reveal = if (startupGuard) 0f else 1f
         // The native launch screen is plain white (day) / #05070A (night). While the startup lock is up the app
         // behind it stays exactly that colour with NO glow backdrop, so the lock fades in straight from the launch
         // screen (no "glow screen" flashing first). Colour and backdrop fade to the normal page together with `reveal`.
@@ -106,6 +103,7 @@ fun TrackerRoot(activity: Activity) {
         val settled = com.myapp.app.ui.components.rememberUiSettled()
         LaunchedEffect(settled) {
             if (!settled) return@LaunchedEffect
+            com.myapp.app.ui.components.awaitLockGone()   // nothing heavy while the lock screen is up
             delay(900)   // not in the middle of the entrance animation
             com.myapp.app.ui.components.awaitIntroIdle()
             com.myapp.app.ui.popup.ReminderPanel.requestAtLaunch()
@@ -130,6 +128,7 @@ fun TrackerRoot(activity: Activity) {
         val revision = com.myapp.app.data.AppStore.revision
         LaunchedEffect(revision) {
             delay(800)
+            com.myapp.app.ui.components.awaitLockGone()
             com.myapp.app.ui.components.awaitIntroIdle()
             com.myapp.app.reminder.Reminders.scheduleDebts(appContext)
         }
@@ -183,9 +182,6 @@ fun TrackerRoot(activity: Activity) {
                     .fillMaxSize()
                     .graphicsLayer {
                         alpha = reveal
-                        val settle = 0.97f + 0.03f * reveal
-                        scaleX = settle
-                        scaleY = settle
                         val r = maxOf(blurDp, Popups.sheetBlurDp) * density
                         renderEffect = if (android.os.Build.VERSION.SDK_INT >= 31 && r > 0.5f) BlurEffect(r, r, TileMode.Clamp) else null
                     },
@@ -198,6 +194,7 @@ fun TrackerRoot(activity: Activity) {
                 LaunchedEffect(current) { warm = warm + current }
                 LaunchedEffect(Unit) {
                     // not while the Home chart is growing: building 3 screens on the main thread made its bars stutter
+                    com.myapp.app.ui.components.awaitLockGone()   // not while the lock screen is up
                     delay(2200)
                     for (t in listOf(Tab.Logs, Tab.Stats, Tab.Profile)) {
                         com.myapp.app.ui.components.awaitIntroIdle()
