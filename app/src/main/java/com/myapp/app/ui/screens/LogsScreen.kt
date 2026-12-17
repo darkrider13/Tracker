@@ -528,6 +528,9 @@ internal fun TxCard(
     query: String,
     actions: (@Composable (Color) -> Unit)? = null,
 ) {
+    // Transaction is edited in place (same object), so Compose would skip this card after Save.
+    // Reading the store revision here redraws it on every commit (icon, text, amount).
+    AppStore.observe()
     val c = AppTheme.colors
     val isTransferIn = t.type == "transfer_in"
     val isAddMoney = t.type == "add_money"
